@@ -11,12 +11,12 @@ const userLookup = async (email) => {
     return userRes.rows; // array of rows; controller will inspect rows[0].id
 }
 
-const userCreate = async (email) => {
+const userCreate = async (email, password_hash) => {
     try {
         const userRes = await pool.query(
-            `INSERT INTO global_users (email, balance)
-            VALUES ($1, 0) RETURNING id`,
-            [email]
+            `INSERT INTO global_users (email, password_hash, balance)
+            VALUES ($1, $2, 0) RETURNING id`,
+            [email, password_hash]
         );
         return userRes.rows[0];
     } catch (err) {

@@ -23,14 +23,14 @@ const userLookup = async (req, res) => {
 }
 
 const userCreate = async (req, res) => {
-    const { email } = req.body;
+    const { email, password_hash } = req.body;
 
     try {
-        const row = await userRepo.userCreate(email);
+        const row = await userRepo.userCreate(email, password_hash);
 
         res.status(200).json(baseResponse(
             true,
-            "Found user",
+            "User created",
             { global_user_id: row.id }
         ))
     } catch (err) {
