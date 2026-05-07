@@ -11,6 +11,16 @@ const userLookup = async (email) => {
     return userRes.rows; // array of rows; controller will inspect rows[0].id
 }
 
+const getUserByEmail = async (email) => {
+    const userRes = await pool.query(
+        `SELECT id, password_hash FROM global_users 
+        WHERE email = $1`,
+        [email]
+    );
+
+    return userRes.rows;
+}
+
 const userCreate = async (email, password_hash) => {
     try {
         const userRes = await pool.query(
@@ -29,5 +39,6 @@ const userCreate = async (email, password_hash) => {
 
 module.exports = {
     userLookup,
-    userCreate
+    userCreate,
+    getUserByEmail
 }
