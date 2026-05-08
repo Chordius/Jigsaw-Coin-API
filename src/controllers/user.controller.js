@@ -53,14 +53,14 @@ const userLogin = async (req, res) => {
         const rows = await userRepo.getUserByEmail(email);
 
         if (rows.length === 0) {
-            return res.status(401).json(baseResponse(false, "Invalid email or password", null));
+            return res.status(401).json(baseResponse(false, "Invalid email", null));
         }
 
         const user = rows[0];
 
         const isMatch = await bcrypt.compare(password, user.password_hash);
         if (!isMatch) {
-            return res.status(401).json(baseResponse(false, "Invalid email or password", null));
+            return res.status(401).json(baseResponse(false, "Invalid password", null));
         }
 
         res.status(200).json(baseResponse(
