@@ -26,6 +26,30 @@ const makeTransaction = async (req, res) => {
         ))
     } catch (err) {
         await client.query('ROLLBACK');
+
+        // 23505 is PostgreSQL's error code for a Unique Violation
+        if (err.code === '23505') {
+            // Because the frontend lost connection, we need to return the exact same data 
+            // it would have gotten the first time so it doesn't crash on the retry.
+            const existingTx = await pool.query(
+                'SELECT id FROM global_transactions WHERE app_id = $1 AND reference_id = $2',
+                [appId, reference_id]
+            );
+            const userRes = await pool.query(
+                'SELECT balance FROM global_users WHERE id = $1',
+                [global_user_id]
+            );
+
+            return res.status(200).json(baseResponse(
+                true,
+                "Transaction already processed successfully",
+                { 
+                    global_transaction_id: existingTx.rows[0].id,
+                    new_balance: parseFloat(userRes.rows[0].balance)
+                }
+            ));
+        }
+
         res.status(400).json(baseResponse(false, err.message, null));
     } finally {
         client.release();
